@@ -9,7 +9,7 @@ using boost::multiprecision::cpp_int;
 
 boost::random::mt19937 rng;
 
-cpp_int randomNumber(unsigned bits) {
+cpp_int randomBits(unsigned bits) {
   cpp_int result = 0;
 
   boost::random::uniform_int_distribution<unsigned> dist(0, 1);
@@ -19,6 +19,14 @@ cpp_int randomNumber(unsigned bits) {
       result |= cpp_int(1) << i;
   }
 
+  return result;
+}
+
+cpp_int randomNumber(unsigned bits) {
+  if (bits == 0)
+    throw std::invalid_argument("Invalid bit length");
+
+  cpp_int result = randomBits(bits);
   result |= cpp_int(1) << (bits - 1);
 
   return result;
@@ -47,7 +55,7 @@ cpp_int randomBetween(const cpp_int &a, const cpp_int &b) {
   unsigned bits = boost::multiprecision::msb(range - 1) + 1;
 
   while (true) {
-    cpp_int n = randomNumber(bits);
+    cpp_int n = randomBits(bits);
 
     if (n < range)
       return a + n;
