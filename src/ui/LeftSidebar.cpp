@@ -1,6 +1,6 @@
 #include "LeftSidebar.h"
-#include "math/PrimeUtils.h"
-#include "math/RandomUtils.h"
+#include "../math/PrimeUtils.h"
+#include "../math/RandomUtils.h"
 
 #include <QComboBox>
 #include <QHBoxLayout>

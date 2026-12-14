@@ -13,12 +13,12 @@ qt_standard_project_setup()
 
 qt_add_executable(${PROJECT_NAME}
   src/main.cpp
-  src/MainWindow.h
-  src/MainWindow.cpp
-  src/LeftSidebar.h
-  src/LeftSidebar.cpp
-  src/RightSidebar.h
-  src/RightSidebar.cpp
+  src/ui/MainWindow.h
+  src/ui/MainWindow.cpp
+  src/ui/LeftSidebar.h
+  src/ui/LeftSidebar.cpp
+  src/ui/RightSidebar.h
+  src/ui/RightSidebar.cpp
   src/math/PrimeUtils.h
   src/math/PrimeUtils.cpp
   src/math/RandomUtils.h
