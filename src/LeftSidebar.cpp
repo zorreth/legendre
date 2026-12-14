@@ -1,5 +1,6 @@
 #include "LeftSidebar.h"
 #include "math/PrimeUtils.h"
+#include "math/RandomUtils.h"
 
 #include <QComboBox>
 #include <QHBoxLayout>
@@ -27,7 +28,9 @@ LeftSidebar::LeftSidebar(const QPalette &palette, QWidget *parent)
 void LeftSidebar::setupUi() {
   auto layout = new QVBoxLayout(this);
 
-  layout->addWidget(new QLabel("Модуль p и старт K"));
+  auto numbersRegex = QRegularExpression("^[0-9]+$");
+
+  layout->addWidget(new QLabel("1. Модуль p и старт K"));
 
   auto pPresetDropdown = new QComboBox(this);
 
@@ -38,10 +41,8 @@ void LeftSidebar::setupUi() {
   pPresetDropdown->addItem("1099511627689 (40 бит, 2^40-87)", 1099511627689LL);
 
   auto pField = new QLineEdit(this);
+  pField->setValidator(new QRegularExpressionValidator(numbersRegex, pField));
   pField->setText(pPresetDropdown->itemData(0).toString());
-
-  auto regex = QRegularExpression("^[0-9]+$");
-  pField->setValidator(new QRegularExpressionValidator(regex, pField));
 
   connect(pPresetDropdown, &QComboBox::currentIndexChanged, this,
           [pPresetDropdown, pField](int index) {
@@ -100,9 +101,38 @@ void LeftSidebar::setupUi() {
   pControls->addWidget(decreasePButton);
   pControls->addWidget(increasePButton);
 
+  auto kLabel = new QLabel("Секретный ключ K (старт):");
+
+  auto kField = new QLineEdit(this);
+  kField->setValidator(new QRegularExpressionValidator(numbersRegex, kField));
+  kField->setText("1");
+
+  auto kControls = new QHBoxLayout();
+
+  auto randomKButton = new QPushButton(this);
+  randomKButton->setText("Случайный K");
+  connect(randomKButton, &QPushButton::pressed, this, [kField, pField]() {
+    auto p = cpp_int(pField->text().toStdString());
+
+    if (p > 3)
+      kField->setText(QString::fromStdString(randomBetween(1, p - 1).str()));
+  });
+
+  auto k1Button = new QPushButton(this);
+  k1Button->setText("K = 1 (весь круг)");
+  connect(k1Button, &QPushButton::pressed, this,
+          [kField]() { kField->setText("1"); });
+
+  kControls->addWidget(randomKButton);
+  kControls->addWidget(k1Button);
+
   layout->addWidget(pPresetDropdown);
   layout->addWidget(pField);
   layout->addLayout(pControls);
+
+  layout->addWidget(kLabel);
+  layout->addWidget(kField);
+  layout->addLayout(kControls);
 
   layout->addStretch();
 }
