@@ -12,6 +12,8 @@ qt_standard_project_setup()
 
 qt_add_executable(Legendre
   src/main.cpp
+  src/MainWindow.h
+  src/MainWindow.cpp
 )
 
 target_link_libraries(Legendre PRIVATE Qt6::Widgets)
