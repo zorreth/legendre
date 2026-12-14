@@ -19,6 +19,8 @@ qt_add_executable(${PROJECT_NAME}
   src/LeftSidebar.cpp
   src/RightSidebar.h
   src/RightSidebar.cpp
+  src/math/PrimeUtils.h
+  src/math/PrimeUtils.cpp
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets)
