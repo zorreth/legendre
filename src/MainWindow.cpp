@@ -1,8 +1,8 @@
 #include "MainWindow.h"
+#include "LeftSidebar.h"
+#include "RightSidebar.h"
 
 #include <QHBoxLayout>
-#include <QLabel>
-#include <QVBoxLayout>
 #include <QWidget>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
@@ -21,25 +21,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   auto mainLayout = new QHBoxLayout(centralWidget);
   mainLayout->setContentsMargins(0, 0, 0, 0);
 
-  auto leftSidebar = new QWidget;
-  leftSidebar->setAutoFillBackground(true);
-  leftSidebar->setPalette(sidebarPalette);
-
-  auto leftLayout = new QVBoxLayout(leftSidebar);
-
-  leftLayout->addWidget(new QLabel("Left sidebar"));
-  leftLayout->addStretch();
-
+  auto leftSidebar = new LeftSidebar(sidebarPalette);
   auto graph = new QWidget;
-
-  auto rightSidebar = new QWidget;
-  rightSidebar->setAutoFillBackground(true);
-  rightSidebar->setPalette(sidebarPalette);
-
-  auto rightLayout = new QVBoxLayout(rightSidebar);
-
-  rightLayout->addWidget(new QLabel("Right sidebar"));
-  rightLayout->addStretch();
+  auto rightSidebar = new RightSidebar(sidebarPalette);
 
   mainLayout->addWidget(leftSidebar);
   mainLayout->addWidget(graph, 1);

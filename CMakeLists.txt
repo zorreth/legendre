@@ -7,13 +7,19 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Boost CONFIG REQUIRED)
 
 qt_standard_project_setup()
 
-qt_add_executable(Legendre
+qt_add_executable(${PROJECT_NAME}
   src/main.cpp
   src/MainWindow.h
   src/MainWindow.cpp
+  src/LeftSidebar.h
+  src/LeftSidebar.cpp
+  src/RightSidebar.h
+  src/RightSidebar.cpp
 )
 
-target_link_libraries(Legendre PRIVATE Qt6::Widgets)
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets)
+target_link_libraries(${PROJECT_NAME} PRIVATE Boost::headers)
