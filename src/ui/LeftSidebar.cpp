@@ -25,6 +25,13 @@ LeftSidebar::LeftSidebar(const QPalette &palette, QWidget *parent)
   setupUi();
 }
 
+void regenerateK(QLineEdit *kField, QLineEdit *pField) {
+  auto p = cpp_int(pField->text().toStdString());
+
+  if (p > 3)
+    kField->setText(QString::fromStdString(randomBetween(1, p - 1).str()));
+}
+
 void LeftSidebar::setupUi() {
   auto layout = new QVBoxLayout(this);
 
@@ -73,13 +80,19 @@ void LeftSidebar::setupUi() {
   pRandomDropdown->addItem("64", 64);
   pRandomDropdown->addItem("128", 128);
 
+  auto kField = new QLineEdit(this);
+  kField->setValidator(new QRegularExpressionValidator(numbersRegex, kField));
+  kField->setText("1");
+
   auto randomPButton = new QPushButton(this);
   randomPButton->setText("Случайный p");
   connect(randomPButton, &QPushButton::pressed, this,
-          [pField, pRandomDropdown]() {
+          [kField, pField, pRandomDropdown]() {
             unsigned bits = pRandomDropdown->currentData().toUInt();
             cpp_int p = randomPrime(bits);
             pField->setText(QString::fromStdString(p.str()));
+
+            regenerateK(kField, pField);
           });
 
   auto decreasePButton = new QPushButton(this);
@@ -103,20 +116,12 @@ void LeftSidebar::setupUi() {
 
   auto kLabel = new QLabel("Секретный ключ K (старт):");
 
-  auto kField = new QLineEdit(this);
-  kField->setValidator(new QRegularExpressionValidator(numbersRegex, kField));
-  kField->setText("1");
-
   auto kControls = new QHBoxLayout();
 
   auto randomKButton = new QPushButton(this);
   randomKButton->setText("Случайный K");
-  connect(randomKButton, &QPushButton::pressed, this, [kField, pField]() {
-    auto p = cpp_int(pField->text().toStdString());
-
-    if (p > 3)
-      kField->setText(QString::fromStdString(randomBetween(1, p - 1).str()));
-  });
+  connect(randomKButton, &QPushButton::pressed, this,
+          [=]() { regenerateK(kField, pField); });
 
   auto k1Button = new QPushButton(this);
   k1Button->setText("K = 1 (весь круг)");
@@ -126,6 +131,44 @@ void LeftSidebar::setupUi() {
   kControls->addWidget(randomKButton);
   kControls->addWidget(k1Button);
 
+  auto stepsLabel = new QLabel("Число шагов N (до 2^40):");
+
+  auto stepsField = new QLineEdit(this);
+  stepsField->setText("1000");
+
+  auto stepsControls = new QHBoxLayout();
+
+  auto steps1kButton = new QPushButton(this);
+  steps1kButton->setText("1k");
+  connect(steps1kButton, &QPushButton::pressed, this,
+          [stepsField]() { stepsField->setText("1000"); });
+
+  auto steps100kButton = new QPushButton(this);
+  steps100kButton->setText("100k");
+  connect(steps100kButton, &QPushButton::pressed, this,
+          [stepsField]() { stepsField->setText("100000"); });
+
+  auto steps2p30Button = new QPushButton(this);
+  steps2p30Button->setText("2**30");
+  connect(steps2p30Button, &QPushButton::pressed, this,
+          [stepsField]() { stepsField->setText("1073741824"); });
+
+  auto steps2p40Button = new QPushButton(this);
+  steps2p40Button->setText("2**40");
+  connect(steps2p40Button, &QPushButton::pressed, this,
+          [stepsField]() { stepsField->setText("1099511627776"); });
+
+  auto stepsNeqpButton = new QPushButton(this);
+  stepsNeqpButton->setText("N=P");
+  connect(stepsNeqpButton, &QPushButton::pressed, this,
+          [stepsField, pField]() { stepsField->setText(pField->text()); });
+
+  stepsControls->addWidget(steps1kButton);
+  stepsControls->addWidget(steps100kButton);
+  stepsControls->addWidget(steps2p30Button);
+  stepsControls->addWidget(steps2p40Button);
+  stepsControls->addWidget(stepsNeqpButton);
+
   layout->addWidget(pPresetDropdown);
   layout->addWidget(pField);
   layout->addLayout(pControls);
@@ -133,6 +176,10 @@ void LeftSidebar::setupUi() {
   layout->addWidget(kLabel);
   layout->addWidget(kField);
   layout->addLayout(kControls);
+
+  layout->addWidget(stepsLabel);
+  layout->addWidget(stepsField);
+  layout->addLayout(stepsControls);
 
   layout->addStretch();
 }
