@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "Chart.h"
 #include "LeftSidebar.h"
 #include "RightSidebar.h"
 
@@ -22,11 +23,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   mainLayout->setContentsMargins(0, 0, 0, 0);
 
   auto leftSidebar = new LeftSidebar(sidebarPalette);
-  auto graph = new QWidget;
+  auto chart = new Chart();
   auto rightSidebar = new RightSidebar(sidebarPalette);
 
   mainLayout->addWidget(leftSidebar);
-  mainLayout->addWidget(graph, 1);
+  mainLayout->addWidget(chart, 1);
   mainLayout->addWidget(rightSidebar);
 
   setCentralWidget(centralWidget);
